@@ -17,11 +17,13 @@ import sys
 
 def find_image():
     here = os.path.dirname(os.path.abspath(__file__))
-    for candidate in (os.path.join(here, "entry.png"),
-                      os.path.join(os.getcwd(), "entry.png")):
+    candidates = (os.path.join(here, "entry.png"),
+                  os.path.join(os.getcwd(), "entry.png"))
+    for candidate in candidates:
         if os.path.isfile(candidate):
             return candidate
-    raise FileNotFoundError("entry.png not found beside main.py or in cwd")
+    searched = ", ".join(candidates)
+    raise FileNotFoundError(f"entry.png not found; searched: {searched}")
 
 
 def main():
@@ -39,6 +41,13 @@ def main():
     path = os.path.join(out_dir, "entry.png")
     if os.path.abspath(source) != os.path.abspath(path):
         shutil.copyfile(source, path)
+    source_size = os.path.getsize(source)
+    dest_size = os.path.getsize(path)
+    if dest_size != source_size:
+        raise IOError(
+            f"copy size mismatch: source {source_size} bytes, "
+            f"destination {dest_size} bytes ({path})"
+        )
     print(path)
     return 0
 
